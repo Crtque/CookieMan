@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CookieMan</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <span class="header-icon">🍪</span>
+      <span class="header-name">CookieMan</span>
+    </div>
+    <div class="header-domain" id="current-domain">—</div>
+  </header>
+
+  <main>
+    <!-- Profile list -->
+    <section class="section">
+      <div class="section-label">PROFILES</div>
+      <div id="profile-list" class="profile-list">
+        <div class="empty-state" id="empty-state">
+          No profiles yet. Create one below.
+        </div>
+      </div>
+    </section>
+
+    <!-- Add profile -->
+    <section class="section add-section">
+      <div class="add-row">
+        <input
+          type="text"
+          id="new-profile-name"
+          class="name-input"
+          placeholder="Profile name…"
+          maxlength="40"
+        />
+        <button id="btn-create-empty" class="btn btn-secondary" title="Create empty profile">
+          New
+        </button>
+        <button id="btn-save-new" class="btn btn-primary" title="Save current session as new profile">
+          Save as new
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings footer -->
+  <footer class="settings-footer">
+    <label class="toggle-row" for="setting-auto-reload">
+      <span class="toggle-label-text">Reload page after apply</span>
+      <div class="toggle-switch">
+        <input type="checkbox" id="setting-auto-reload" checked />
+        <span class="toggle-track"></span>
+      </div>
+    </label>
+  </footer>
+
+  <!-- Rename inline overlay -->
+  <div id="rename-overlay" class="rename-overlay hidden">
+    <div class="rename-box">
+      <div class="rename-label">Rename profile</div>
+      <input type="text" id="rename-input" class="name-input" maxlength="40" />
+      <div class="rename-actions">
+        <button id="rename-cancel" class="btn btn-secondary">Cancel</button>
+        <button id="rename-confirm" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

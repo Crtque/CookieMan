@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CookieMan – Generate Icons</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f8f9fa; }
+    canvas { display: none; }
+    button { padding: 10px 20px; font-size: 14px; cursor: pointer; background: #1a73e8; color: white; border: none; border-radius: 6px; }
+    p { margin-top: 12px; color: #555; }
+  </style>
+</head>
+<body>
+  <h2>🍪 CookieMan – Icon Generator</h2>
+  <p>Click the button to generate and download all 4 icon PNG files.<br>
+     Place them in the <code>icons/</code> folder of the extension.</p>
+  <button onclick="generateAll()">Generate & Download Icons</button>
+  <canvas id="c"></canvas>
+
+  <script>
+    const sizes = [16, 32, 48, 128];
+
+    function drawIcon(ctx, size) {
+      const s = size;
+      ctx.clearRect(0, 0, s, s);
+
+      // Background circle
+      ctx.fillStyle = '#1a73e8';
+      ctx.beginPath();
+      ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cookie emoji approach: draw simple cookie shape
+      const r = s * 0.34;
+      ctx.fillStyle = '#f9c74f';
+      ctx.beginPath();
+      ctx.arc(s / 2, s / 2, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chocolate chips (dots)
+      ctx.fillStyle = '#7b4f2e';
+      const chipSize = Math.max(1, s * 0.07);
+      const positions = [
+        [0.38, 0.4], [0.58, 0.35], [0.45, 0.58], [0.62, 0.55],
+      ];
+      for (const [rx, ry] of positions) {
+        ctx.beginPath();
+        ctx.arc(s * rx, s * ry, chipSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function generateAll() {
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+
+      for (const size of sizes) {
+        canvas.width = size;
+        canvas.height = size;
+        drawIcon(ctx, size);
+
+        const link = document.createElement('a');
+        link.download = `icon${size}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+    }
+  </script>
+</body>
+</html>
