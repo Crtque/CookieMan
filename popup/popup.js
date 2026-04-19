@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     await loadSettings();
-    await loadProfiles();
+    await loadProfiles(); // renders with currentHostname already set
     bindEvents();
   } catch (err) {
     showToast('Failed to initialize: ' + err.message, 'error');
@@ -60,18 +60,31 @@ async function loadProfiles() {
   renderProfiles();
 }
 
+// Profiles visible on the current site: site-specific ones + globals
+function visibleProfiles() {
+  return profiles.filter(
+    (p) => p.hostname === currentHostname || p.hostname == null
+  );
+}
+
 function renderProfiles() {
   const list = document.getElementById('profile-list');
   const empty = document.getElementById('empty-state');
 
   list.innerHTML = '';
 
-  if (profiles.length === 0) {
+  const visible = visibleProfiles();
+
+  if (visible.length === 0) {
+    const msg = profiles.length > 0
+      ? `No profiles for ${currentHostname}. Create one below.`
+      : 'No profiles yet. Create one below.';
+    empty.textContent = msg;
     list.appendChild(empty);
     return;
   }
 
-  for (const profile of profiles) {
+  for (const profile of visible) {
     list.appendChild(buildProfileRow(profile));
   }
 }
@@ -90,7 +103,11 @@ function buildProfileRow(profile) {
 
   // Info
   const info = el('div', 'profile-info');
-  const name = el('div', 'profile-name', profile.name);
+  const name = el('div', 'profile-name');
+  name.append(
+    document.createTextNode(profile.name),
+    ...(profile.hostname == null ? [el('span', 'global-badge', '🌐')] : [])
+  );
   const meta = el('div', 'profile-meta');
 
   if (hasDomainData) {
@@ -241,8 +258,11 @@ async function saveToProfile(profileId) {
 async function createProfile(name, saveSession = false) {
   if (!name.trim()) return showToast('Enter a profile name');
 
+  const isGlobal = document.getElementById('profile-is-global').checked;
+  const hostname = isGlobal ? null : currentHostname;
+
   try {
-    const profile = await send({ type: 'CREATE_PROFILE', name: name.trim() });
+    const profile = await send({ type: 'CREATE_PROFILE', name: name.trim(), hostname });
 
     if (saveSession && currentTab?.id) {
       await send({

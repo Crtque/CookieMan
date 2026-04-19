@@ -145,6 +145,8 @@ async function dispatch(msg) {
         id: crypto.randomUUID(),
         name: msg.name,
         color: pickColor(profiles.length),
+        // null = global (visible on all sites), string = site-specific
+        hostname: msg.hostname ?? null,
         domains: {},
         createdAt: Date.now(),
       };
