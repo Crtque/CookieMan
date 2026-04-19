@@ -44,12 +44,15 @@ async function restoreCookies(cookies) {
         url: `${scheme}://${host}${cookie.path}`,
         name: cookie.name,
         value: cookie.value,
-        domain: cookie.domain,
         path: cookie.path,
         secure: cookie.secure,
         httpOnly: cookie.httpOnly,
         sameSite: cookie.sameSite,
       };
+      // Host-only cookies (no leading dot) must NOT have `domain` set —
+      // passing it explicitly would make Chrome create a domain cookie instead,
+      // which the server can't delete via its normal Set-Cookie logout response.
+      if (cookie.domain.startsWith('.')) details.domain = cookie.domain;
       if (cookie.expirationDate) details.expirationDate = cookie.expirationDate;
       await chrome.cookies.set(details);
     } catch (e) {
